@@ -56,7 +56,7 @@ class Coupon(BaseModel):
         nullable=False,
     )
 
-    end_date: Mapped[datetime] = mapped_column(
+    expire_date: Mapped[datetime] = mapped_column(
         DateTime,
         nullable=False,
     )
