@@ -42,7 +42,7 @@ class File(BaseModel):
     )
 
     entity_type: Mapped[str] = mapped_column(
-        Unicode(50),
+        Unicode(100),
         nullable=False,
     )
 
