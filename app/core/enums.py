@@ -1,0 +1,89 @@
+from enum import IntEnum
+
+#order
+class OrderStatus(IntEnum):
+    PENDING = 0
+    PAID = 1
+    PROCESSING = 2
+    READY = 3
+    COMPLETED = 4
+    CANCELLED = 5
+    REFUNDED = 6
+
+#_________________________
+#orderitem
+class OrderItemStatus(IntEnum):
+    PENDING = 0
+    PROCESSING = 1
+    DELIVERED = 2
+    FAILED = 3
+    CANCELLED = 4
+
+#__________________________
+#copun
+class DiscountType(IntEnum):
+    FIXED = 0     #تخفیف های مبلغی
+    PERCENT = 1    # تخفیف های درصدی
+
+#___________________________
+#paymenthistory
+class PaymentStatus(IntEnum):
+    PENDING = 0
+    SUCCESS = 1
+    FAILED = 2
+    CANCELLED = 3    
+
+class PaymentMethod(IntEnum):
+    ZARINPAL = 0
+    CARD_TO_CARD = 1 
+
+
+#___________________________
+#ticket
+class TicketStatus(IntEnum):
+    OPEN = 0
+    ANSWERED = 1
+    CLOSED = 2
+
+
+class TicketPriority(IntEnum):
+    LOW = 0
+    NORMAL = 1
+    HIGH = 2
+    URGENT = 3
+
+
+#____________________________
+# log
+   
+class LogAction(IntEnum):
+    CREATE = 0
+    UPDATE = 1
+    DELETE = 2
+    LOGIN = 3
+    LOGOUT = 4
+    PASSWORD_CHANGED = 5
+    PAYMENT = 6
+    DOWNLOAD = 7
+
+
+#______________________________
+#sms
+class SmsStatus(IntEnum):
+    PENDING = 0
+    SENT = 1
+    FAILED = 2
+
+
+#________________________________
+#reminder
+class ReminderType(IntEnum):
+    SITE = 0
+    SMS = 1
+    EMAIL = 2
+
+
+class ReminderStatus(IntEnum):
+    PENDING = 0
+    SENT = 1
+    FAILED = 2
