@@ -21,6 +21,13 @@ class OrderItem(BaseModel):
         nullable=False,
     )
 
+    plans_id:Mapped[int] = mapped_column(
+        ForeignKey("plans.id"),
+        nullable=False , 
+        
+    )
+
+
     quantity: Mapped[int] = mapped_column(
         Integer,
         nullable=False,

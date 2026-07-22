@@ -1,5 +1,6 @@
 from enum import IntEnum
 
+#___________________________
 #order
 class OrderStatus(IntEnum):
     PENDING = 0
@@ -24,6 +25,7 @@ class OrderItemStatus(IntEnum):
 class DiscountType(IntEnum):
     FIXED = 0     #تخفیف های مبلغی
     PERCENT = 1    # تخفیف های درصدی
+
 
 #___________________________
 #paymenthistory
@@ -87,3 +89,18 @@ class ReminderStatus(IntEnum):
     PENDING = 0
     SENT = 1
     FAILED = 2
+
+
+#__________________________________
+#OneTimePassword
+class OtpPurpose(IntEnum):
+    LOGIN = 0
+    REGISTER = 1
+    FORGOT_PASSWORD = 2
+    CHANGE_PHONE = 3
+
+#__________________________________
+#SMSType
+class SmsType(IntEnum):
+    NORMAL = 0
+    OTP = 1

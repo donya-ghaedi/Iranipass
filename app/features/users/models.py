@@ -12,12 +12,12 @@ class User(BaseModel):
 
     first_name: Mapped[str] = mapped_column(
         Unicode(100),
-        nullable=False,
+        nullable=True,
     )
 
     last_name: Mapped[str] = mapped_column(
         Unicode(100),
-        nullable=False,
+        nullable=True,
     )
 
     phone_number: Mapped[str] = mapped_column(
