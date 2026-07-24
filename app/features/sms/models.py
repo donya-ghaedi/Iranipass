@@ -1,12 +1,14 @@
 from datetime import datetime
 from sqlalchemy import DateTime, ForeignKey, Integer, Unicode
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.enums import SmsStatus , OtpPurpose , SmsType
 from app.database.base_model import BaseModel
 
 
 class Sms(BaseModel):
     __tablename__ = "sms"
+
+# ---------------- Columns ----------------
 
     id: Mapped[int] = mapped_column(
         primary_key=True,
@@ -80,3 +82,12 @@ class Sms(BaseModel):
         DateTime,
         nullable=True,
     )
+
+# ---------------- Relationships ----------------
+
+    sms_messages = relationship(
+        "Sms",
+        back_populates="user",
+    )
+
+    

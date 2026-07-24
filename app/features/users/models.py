@@ -1,10 +1,11 @@
 from sqlalchemy import ForeignKey, String, Unicode
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column,  relationship
 from app.database.base_model import BaseModel
 
 class User(BaseModel):
     __tablename__ = "users"
 
+# ---------------- Columns ----------------
     id: Mapped[int] = mapped_column(
         primary_key=True,
         autoincrement=True,
@@ -40,3 +41,41 @@ class User(BaseModel):
         ForeignKey("roles.id"),
         nullable=False,
     )
+
+# ---------------- Relationships ----------------
+    role = relationship(
+        "Role",
+        back_populates="user",
+    )
+
+    orders = relationship(
+        "Order",
+        back_populates="user",
+        )
+
+
+    refresh_tokens = relationship(
+        "RefreshToken",
+        back_populates="user",
+    )
+
+    tickets = relationship(
+        "Ticket",
+        back_populates="user",
+    )
+
+    sms_messages = relationship(
+        "Sms",
+        back_populates="user",
+    )
+
+    logs = relationship(
+        "Log",
+        back_populates="user",
+    )
+
+    uploaded_files = relationship(
+        "File",
+        back_populates="creator",
+    )  #بعدا با جدول service_field مقایسه شود
+    

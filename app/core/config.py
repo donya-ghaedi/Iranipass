@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     OTP_EXPIRE_SECONDS: int    #تایم بر حسب سرویس ارائه دهنده تغییر داده شود
     OTP_DELETE_AFTER_DAYS: int   #برای سبک سازی دیتابیس بعد از هفت روز پاکسازی otp های از کار افتاده
-    OTP_MAX_TRIES: int ``
+    OTP_MAX_TRIES: int
 
     model_config = SettingsConfigDict(
         env_file=".env",

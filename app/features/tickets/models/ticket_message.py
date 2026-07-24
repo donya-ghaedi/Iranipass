@@ -16,10 +16,8 @@ class TicketMessage(BaseModel):
         nullable=False,
     )
 
-    user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id"),
-        nullable=False,
-    )
+#    user_id: Mapped[int] = mapped_column(
+#        ForeignKey("users.id"),nullable=False,)
 
     message: Mapped[str] = mapped_column(
         Unicode(1000),

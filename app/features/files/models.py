@@ -1,11 +1,12 @@
 from sqlalchemy import BigInteger, ForeignKey, Unicode
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.base_model import BaseModel
 
 
 class File(BaseModel):
     __tablename__ = "files"
 
+# ---------------- Columns ----------------
     id: Mapped[int] = mapped_column(
         primary_key=True,
         autoincrement=True,
@@ -54,3 +55,12 @@ class File(BaseModel):
         ForeignKey("users.id"),
         nullable=True,
     )
+
+# ---------------- Relationships ----------------
+
+    creator = relationship(
+        "User",
+        back_populates="uploaded_files",
+    )  #فایل هایی که فقط توسط کاربر آپلود شده
+
+    

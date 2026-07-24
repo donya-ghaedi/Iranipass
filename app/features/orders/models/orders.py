@@ -1,11 +1,12 @@
 from sqlalchemy import ForeignKey, Integer, Unicode, UnicodeText
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column , relationship
 from app.database.base_model import BaseModel
 from app.core.enums import OrderStatus
 
 class Order(BaseModel):
     __tablename__ = "orders"
 
+# ---------------- Columns ----------------
     id: Mapped[int] = mapped_column(
         primary_key=True,
         autoincrement=True,
@@ -36,3 +37,11 @@ class Order(BaseModel):
         UnicodeText(),
         nullable=True,
     )
+
+# ---------------- Relationships ----------------
+    user = relationship(
+        "User",
+        back_populates="orders",
+    )
+
+    
