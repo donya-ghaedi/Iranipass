@@ -35,9 +35,10 @@ class Sms(BaseModel):
         default=SmsType.NORMAL,
     )
 
-    purpose: Mapped[int | None] = mapped_column(
+    purpose: Mapped[int] = mapped_column(
         Integer,
         nullable=True,
+        default=OtpPurpose.LOGIN,
     )
 
     otp_code: Mapped[str | None] = mapped_column(
@@ -55,11 +56,7 @@ class Sms(BaseModel):
         nullable=False,
     )
 
-    used_at: Mapped[datetime | None] = mapped_column(
-        DateTime,
-        nullable=True,
-    )
-
+    #چه تعداد بار یورز تلاش کرده برای زدن رمز
     try_count: Mapped[int] = mapped_column(
         Integer,
         nullable=False,
@@ -72,6 +69,8 @@ class Sms(BaseModel):
         default=SmsStatus.PENDING,
     )
 
+
+#سرویس پیامکی بعد از ارسال پیام کدی در اخیتار ما میذاره برای پیامش؟
     provider_message_id: Mapped[str | None] = mapped_column(
         Unicode(100),
         nullable=True,

@@ -69,14 +69,6 @@ class LogAction(IntEnum):
     DOWNLOAD = 7
 
 
-#______________________________
-#sms
-class SmsStatus(IntEnum):
-    PENDING = 0
-    SENT = 1
-    FAILED = 2
-
-
 #________________________________
 #reminder
 class ReminderType(IntEnum):
@@ -92,7 +84,7 @@ class ReminderStatus(IntEnum):
 
 
 #__________________________________
-#OneTimePassword
+#OneTimePassword(sms)
 class OtpPurpose(IntEnum):
     LOGIN = 0
     REGISTER = 1
@@ -100,7 +92,14 @@ class OtpPurpose(IntEnum):
     CHANGE_PHONE = 3
 
 #__________________________________
-#SMSType
+#SMSType(sms)
 class SmsType(IntEnum):
     NORMAL = 0
     OTP = 1
+
+#______________________________
+#sms status(sms)
+class SmsStatus(IntEnum):
+    PENDING = 0
+    SENT = 1
+    FAILED = 2
