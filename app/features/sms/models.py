@@ -37,16 +37,16 @@ class Sms(BaseModel):
         default=SmsType.NORMAL,
     )
 
-    purpose: Mapped[int] = mapped_column(
+    purpose: Mapped[int| None] = mapped_column(
         Integer,
         nullable=True,
-        default=OtpPurpose.LOGIN,
+        #default=OtpPurpose.LOGIN,
     )
 
     otp_code: Mapped[str | None] = mapped_column(
-        Unicode(6),
+        Unicode(10),
         nullable=True,
-    )
+    )   # فقط برای پیامک‌های OTP
 
     expire_time: Mapped[datetime | None] = mapped_column(
         DateTime,
@@ -85,9 +85,9 @@ class Sms(BaseModel):
 
 # ---------------- Relationships ----------------
 
-    sms_messages = relationship(
-        "Sms",
-        back_populates="user",
+    user = relationship(
+        "User",
+        back_populates="sms_messages",
     )
 
     

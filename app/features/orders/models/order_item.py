@@ -1,11 +1,12 @@
 from sqlalchemy import ForeignKey, Integer, Unicode
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.base_model import BaseModel
 from app.core.enums import OrderItemStatus
 
 class OrderItem(BaseModel):
     __tablename__ = "order_items"
 
+# ---------------- Columns ----------------
     id: Mapped[int] = mapped_column(
         primary_key=True,
         autoincrement=True,
@@ -21,7 +22,7 @@ class OrderItem(BaseModel):
         nullable=False,
     )
 
-    plans_id:Mapped[int] = mapped_column(
+    plan_id:Mapped[int] = mapped_column(
         ForeignKey("plans.id"),
         nullable=False , 
         
@@ -37,12 +38,12 @@ class OrderItem(BaseModel):
     unit_price: Mapped[int] = mapped_column(
         Integer,
         nullable=False,
-    )
+    ) #قیمت واقعی محصول در لحظه خرید
 
     total_price: Mapped[int] = mapped_column(
         Integer,
         nullable=False,
-    )
+    ) # از کاربر دیافت نمیشود خودمون باید محاسبه کنیم
 
     status: Mapped[int] = mapped_column(
         Integer,
@@ -54,3 +55,27 @@ class OrderItem(BaseModel):
         Unicode(100),
         nullable=True,
     )
+
+# ---------------- Relationships ----------------
+
+    
+    order = relationship(
+        "Order",
+        back_populates="order_items",
+    )
+
+    service = relationship(
+        "Service",
+        back_populates="order_items",
+    )
+
+    plan = relationship(
+        "Plan",
+        back_populates="order_items",
+    )
+
+    reminders = relationship(
+        "Reminder",
+        back_populates="order_item",
+        cascade="all, delete-orphan",
+    ) #cascade برسی شود که ایا نیاز است یا نه؟

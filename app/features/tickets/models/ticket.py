@@ -43,3 +43,9 @@ class Ticket(BaseModel):
         "User",
         back_populates="tickets",
     )
+
+    messages = relationship(
+        "TicketMessage",
+        back_populates="ticket",
+        cascade="all, delete-orphan",
+    )

@@ -1,11 +1,12 @@
 from sqlalchemy import ForeignKey, Unicode
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.base_model import BaseModel
 
 
 class ServiceField(BaseModel):
     __tablename__ = "service_fields"
 
+# ---------------- Columns ----------------
     id: Mapped[int] = mapped_column(
         primary_key=True,
         autoincrement=True,
@@ -35,3 +36,26 @@ class ServiceField(BaseModel):
         ForeignKey("users.id"),
         nullable=True,
     )
+
+# ---------------- Relationships ----------------
+
+    service = relationship(
+        "Service",
+        back_populates="service_fields",
+    )
+
+
+    user = relationship(
+        "User",
+        back_populates="service_fields",
+    )
+
+
+#  parent = relationship(
+#      "ServiceField",
+#      remote_side="ServiceField.id",
+#      back_populates="children",)
+
+#children = relationship(
+#   "ServiceField",
+#   back_populates="parent",)

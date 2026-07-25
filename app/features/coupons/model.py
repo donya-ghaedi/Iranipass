@@ -1,6 +1,6 @@
 from datetime import datetime
 from sqlalchemy import DateTime, Integer, Unicode
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.enums import DiscountType
 from app.database.base_model import BaseModel
 
@@ -8,6 +8,7 @@ from app.database.base_model import BaseModel
 class Coupon(BaseModel):
     __tablename__ = "coupons"
 
+# ---------------- Columns ----------------
     id: Mapped[int] = mapped_column(
         primary_key=True,
         autoincrement=True,
@@ -59,4 +60,20 @@ class Coupon(BaseModel):
     expire_date: Mapped[datetime] = mapped_column(
         DateTime,
         nullable=False,
+    )
+
+    description: Mapped[str | None] = mapped_column(
+        Unicode(255),
+        nullable=True,
+    )  #اگر بلا استفاده بود حذف شود
+
+    #is_public: Mapped[bool] = mapped_column(
+    #    default=True,
+    #    nullable=False,) #اگر بعدا کد تخفیفی داشتیم که برای کاربر خاصی بود
+
+# ---------------- Relationships ----------------
+
+    orders = relationship(
+        "Order",
+        back_populates="coupon",
     )

@@ -30,7 +30,7 @@ class Order(BaseModel):
     status: Mapped[int] = mapped_column(
     Integer,
     nullable=False,
-    default=OrderStatus.PENDING,
+    default=OrderStatus.CART,
     )
 
     description: Mapped[str | None] = mapped_column(
@@ -44,4 +44,17 @@ class Order(BaseModel):
         back_populates="orders",
     )
 
-    
+    coupon = relationship(
+        "Coupon",
+        back_populates="orders",
+    )
+
+    order_items = relationship(
+        "OrderItem",
+        back_populates="order",
+    )
+
+    payments = relationship(
+        "PaymentHistory",
+        back_populates="order",
+    )

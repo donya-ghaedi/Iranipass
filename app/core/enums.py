@@ -3,22 +3,31 @@ from enum import IntEnum
 #___________________________
 #order
 class OrderStatus(IntEnum):
-    PENDING = 0
-    PAID = 1
-    PROCESSING = 2
-    READY = 3
-    COMPLETED = 4
-    CANCELLED = 5
-    REFUNDED = 6
+    CART = 0      # سبد خرید
+
+    PENDING = 1    # ثبت شده، منتظر پرداخت
+
+    PAID = 2      # پرداخت موفق
+
+    PROCESSING = 3      # در حال انجام
+
+    READY = 4       # آماده تحویل
+
+    COMPLETED = 5     # تحویل داده شده
+
+    CANCELLED = 6      # لغو شده
+
+    REFUNDED = 7      # وجه برگشت داده شده
 
 #_________________________
 #orderitem
 class OrderItemStatus(IntEnum):
-    PENDING = 0
-    PROCESSING = 1
-    DELIVERED = 2
-    FAILED = 3
-    CANCELLED = 4
+    PENDING = 0   # هنوز پردازش نشده
+    #WAITING_FOR_ADMIN
+    PROCESSING = 1   # در حال آماده‌سازی یا ارسال
+    DELIVERED = 2   # خدمت یا محصول با موفقیت ارائه شده
+    FAILED = 3      # انجام سفارش ناموفق بود
+    CANCELLED = 4    # سفارش لغو شد
 
 #__________________________
 #copun
@@ -36,7 +45,7 @@ class PaymentStatus(IntEnum):
     CANCELLED = 3    
 
 class PaymentMethod(IntEnum):
-    ZARINPAL = 0
+    ZARINPAL = 0 # اگر درگاه های دیگری اضافه شد باید اضافه کنیم
     CARD_TO_CARD = 1 
 
 
@@ -90,7 +99,7 @@ class OtpPurpose(IntEnum):
     REGISTER = 1
     FORGOT_PASSWORD = 2
     CHANGE_PHONE = 3
-
+    CHANGE_PASSWORD = 4
 #__________________________________
 #SMSType(sms)
 class SmsType(IntEnum):
@@ -103,3 +112,22 @@ class SmsStatus(IntEnum):
     PENDING = 0
     SENT = 1
     FAILED = 2
+
+#______________________________
+#file and log
+class EntityType(IntEnum):
+    USER = 0
+    ORDER = 1
+    SERVICE = 2
+    TICKET = 3
+    PAYMENT = 4
+    FILE = 5
+
+#______________________________
+#notifications
+class NotificationType(IntEnum):
+    SYSTEM = 0
+    ORDER = 1
+    PAYMENT = 2
+    TICKET = 3
+    REMINDER = 4

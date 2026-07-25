@@ -1,6 +1,6 @@
 from datetime import datetime
 from sqlalchemy import DateTime, ForeignKey, Integer
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.enums import ReminderStatus, ReminderType
 from app.database.base_model import BaseModel
 
@@ -8,6 +8,7 @@ from app.database.base_model import BaseModel
 class Reminder(BaseModel):
     __tablename__ = "reminders"
 
+ # ---------------- Columns ----------------
     id: Mapped[int] = mapped_column(
         primary_key=True,
         autoincrement=True,
@@ -39,3 +40,10 @@ class Reminder(BaseModel):
         DateTime,
         nullable=True,
     )
+
+# ---------------- Relationships ----------------
+    order_item = relationship(
+        "OrderItem",
+        back_populates="reminders",
+    )   
+

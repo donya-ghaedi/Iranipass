@@ -1,4 +1,4 @@
-from sqlalchemy import BigInteger, ForeignKey, Unicode
+from sqlalchemy import BigInteger, ForeignKey, Unicode, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.base_model import BaseModel
 
@@ -30,22 +30,22 @@ class File(BaseModel):
     file_extension: Mapped[str] = mapped_column(
         Unicode(20),
         nullable=False,
-    )
+    ) #پسوند فایل
 
     mime_type: Mapped[str] = mapped_column(
         Unicode(100),
         nullable=False,
-    )
+    ) #نوع واقعی فایل مثلا image/joeg
 
     file_size: Mapped[int] = mapped_column(
         BigInteger,
         nullable=False,
     )
 
-    entity_type: Mapped[str] = mapped_column(
-        Unicode(100),
+    entity_type: Mapped[int] = mapped_column(
+        Integer,
         nullable=False,
-    )
+    ) # مربوط به کدوم یکی از موجودیت هاست و داخل enum هستن
 
     entity_id: Mapped[int] = mapped_column(
         nullable=False,
@@ -55,6 +55,11 @@ class File(BaseModel):
         ForeignKey("users.id"),
         nullable=True,
     )
+
+    is_public: Mapped[bool] = mapped_column(
+        default=False,
+        nullable=True,
+    )  #چیز هایی که نیاز نیست پابلیک بشن اینجا باشن؟
 
 # ---------------- Relationships ----------------
 

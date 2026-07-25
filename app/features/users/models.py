@@ -64,6 +64,11 @@ class User(BaseModel):
         back_populates="user",
     )
 
+    ticket_messages = relationship(
+        "TicketMessage",
+        back_populates="user",
+    )
+
     sms_messages = relationship(
         "Sms",
         back_populates="user",
@@ -79,3 +84,12 @@ class User(BaseModel):
         back_populates="creator",
     )  #بعدا با جدول service_field مقایسه شود
     
+    service_fields = relationship(
+        "ServiceField",
+        back_populates="user",
+    )
+
+    notifications = relationship(
+        "Notification",
+        back_populates="user",
+    )
