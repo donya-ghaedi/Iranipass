@@ -11,12 +11,12 @@ class User(BaseModel):
         autoincrement=True,
     )
 
-    first_name: Mapped[str] = mapped_column(
+    first_name: Mapped[str|None] = mapped_column(
         Unicode(100),
         nullable=True,
     )
 
-    last_name: Mapped[str] = mapped_column(
+    last_name: Mapped[str|None] = mapped_column(
         Unicode(100),
         nullable=True,
     )
@@ -45,7 +45,7 @@ class User(BaseModel):
 # ---------------- Relationships ----------------
     role = relationship(
         "Role",
-        back_populates="user",
+        back_populates="users",
     )
 
     orders = relationship(
