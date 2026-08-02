@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import bcrypt
 import secrets
+import hashlib
 from jose import jwt, JWTError
 from app.core.config import settings
 
@@ -30,6 +31,16 @@ def verify_password(
         hashed_password.encode("utf-8")
     )
 
+# Refresh Token Hash
+# ============================================================
+
+def hash_refresh_token(
+    refresh_token: str,
+) -> str:
+
+    return hashlib.sha256(
+        refresh_token.encode("utf-8")
+    ).hexdigest()
 
 # JWT
 # ============================================================
@@ -106,6 +117,33 @@ def decode_token(token: str) -> dict:
         algorithms=[settings.ALGORITHM],
     )
 
+# Token Type
+# ============================================================
+
+def get_token_type(
+    token: str,
+) -> str | None:
+
+    payload = verify_token(token)
+
+    if payload is None:
+        return None
+
+    return payload.get("type")
+
+
+def is_access_token(
+    token: str,
+) -> bool:
+
+    return get_token_type(token) == "access"
+
+
+def is_refresh_token(
+    token: str,
+) -> bool:
+
+    return get_token_type(token) == "refresh"
 
 # OTP(one time password)
 # ============================================================
