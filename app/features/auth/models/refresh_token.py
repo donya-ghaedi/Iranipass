@@ -51,5 +51,4 @@ class RefreshToken(BaseModel):
     user = relationship(
         "User",
         back_populates="refresh_tokens",
-        cascade="all, delete-orphan",
     )

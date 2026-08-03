@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import Boolean, DateTime, func
+from sqlalchemy import DateTime, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 from app.database.base import Base
 
@@ -9,13 +9,13 @@ class BaseModel(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(),
-        server_default=func.now(),
+        server_default=text("CURRENT_TIMESTAMP"),
         nullable=False,
     )
 
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(),
-        server_default=func.now(),
+        server_default=text("CURRENT_TIMESTAMP"),
         onupdate=func.now(),
         nullable=False,
     )

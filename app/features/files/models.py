@@ -58,7 +58,7 @@ class File(BaseModel):
 
     is_public: Mapped[bool] = mapped_column(
         default=False,
-        nullable=True,
+        nullable=False,
     )  #چیز هایی که نیاز نیست پابلیک بشن اینجا باشن؟
 
 # ---------------- Relationships ----------------
