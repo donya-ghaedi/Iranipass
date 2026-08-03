@@ -1,6 +1,6 @@
 from datetime import datetime
 from sqlalchemy import DateTime, ForeignKey, Integer, Unicode 
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.enums import PaymentStatus ,  PaymentMethod
 from app.database.base_model import BaseModel
 
@@ -8,6 +8,7 @@ from app.database.base_model import BaseModel
 class PaymentHistory(BaseModel):
     __tablename__ = "payment_history"
 
+# ---------------- Columns ----------------
     id: Mapped[int] = mapped_column(
         primary_key=True,
         autoincrement=True,
@@ -49,7 +50,7 @@ class PaymentHistory(BaseModel):
     tracking_code: Mapped[str | None] = mapped_column(    #کد رهگیری
         Unicode(150),
         nullable=True,
-    )
+    ) # مربوط به درگاه پرداخت
 
     paid_at: Mapped[datetime | None] = mapped_column(
         DateTime,
@@ -60,3 +61,12 @@ class PaymentHistory(BaseModel):
         Unicode(1000),
         nullable=True,
     )
+
+
+# ---------------- Relationships ----------------
+
+    order = relationship(
+        "Order",
+        back_populates="payments",
+    )
+
