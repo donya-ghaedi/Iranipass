@@ -114,3 +114,4 @@ class UserService:
     ) -> None:
 
         self.repository.delete(user)
+

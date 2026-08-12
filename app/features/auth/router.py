@@ -1,7 +1,15 @@
-from fastapi import (APIRouter,Depends,Response,status,)
+from fastapi import (APIRouter, Depends, Request, Response, status,)
 from app.features.auth.dependencies import get_auth_service
-from app.features.auth.schema import (RegisterRequest,LoginPasswordRequest,LoginOtpRequest,VerifyOtpRequest,ForgotPasswordRequest,ResetPasswordRequest,)
+from app.features.auth.schema import (
+    ForgotPasswordRequest,
+    LoginWithOtpRequest,
+    LoginWithPasswordRequest,
+    RegisterRequest,
+    ResetPasswordRequest,
+    SendOtpRequest,
+)
 from app.features.auth.service import AuthService
+from app.features.users.schema import UserResponse
 
 
 router = APIRouter(
@@ -16,6 +24,7 @@ router = APIRouter(
 @router.post(
     "/register",
     status_code=status.HTTP_201_CREATED,
+    response_model=UserResponse,
 )
 def register(
     data: RegisterRequest,
@@ -30,7 +39,7 @@ def register(
 
 @router.post("/login/password")
 def login_with_password(
-    data: LoginPasswordRequest,
+    data: LoginWithPasswordRequest,
     response: Response,
     auth_service: AuthService = Depends(get_auth_service),
 ):
@@ -46,7 +55,7 @@ def login_with_password(
 
 @router.post("/login/otp/request")
 def request_otp(
-    data: LoginOtpRequest,
+    data: SendOtpRequest,
     auth_service: AuthService = Depends(get_auth_service),
 ):
 
@@ -58,7 +67,7 @@ def request_otp(
 
 @router.post("/login/otp/verify")
 def verify_otp(
-    data: VerifyOtpRequest,
+    data: LoginWithOtpRequest,
     response: Response,
     auth_service: AuthService = Depends(get_auth_service),
 ):
@@ -98,11 +107,15 @@ def reset_password(
 
 @router.post("/refresh")
 def refresh(
+    request: Request,
     response: Response,
     auth_service: AuthService = Depends(get_auth_service),
 ):
 
-    return auth_service.refresh_access_token(response)
+    return auth_service.refresh_access_token(
+        request=request,
+        response=response,
+    )
 
 
 # Logout
@@ -110,19 +123,12 @@ def refresh(
 
 @router.post("/logout")
 def logout(
+    request: Request,
     response: Response,
     auth_service: AuthService = Depends(get_auth_service),
 ):
 
-    return auth_service.logout(response)
-
-
-# Current User
-# ==========================================================
-
-@router.get("/me")
-def me(
-    auth_service: AuthService = Depends(get_auth_service),
-):
-
-    return auth_service.me()
+    return auth_service.logout(
+        request=request,
+        response=response,
+    )

@@ -67,6 +67,7 @@ def create_access_token(
         {
             "exp": expire,
             "type": "access",
+            "jti": secrets.token_urlsafe(16),
         }
     )
 
@@ -99,6 +100,7 @@ def create_refresh_token(
         {
             "exp": expire,
             "type": "refresh",
+            "jti": secrets.token_urlsafe(16),
         }
     )
 
