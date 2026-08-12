@@ -5,10 +5,12 @@ from sqlalchemy import pool
 
 from alembic import context
 
-from app.database.base import Base
-import app.database.models
-
 from app.core.config import settings
+from app.database.base import Base
+
+# Import the central model registry before exposing Base.metadata so every
+# mapped table is registered for Alembic autogenerate.
+import app.database.models  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -24,10 +26,6 @@ config.set_main_option(
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# add your model's MetaData object here
-# for 'autogenerate' support
-# from myapp import mymodel
-# target_metadata = mymodel.Base.metadata
 target_metadata = Base.metadata
 
 # other values from the config, defined by the needs of env.py,
@@ -79,7 +77,9 @@ def run_migrations_online() -> None:
             connection=connection, 
             target_metadata=target_metadata,
             compare_type=True,
-            compare_server_default=True,
+            # SQL Server normalizes default expressions during reflection,
+            # which causes false-positive diffs such as CURRENT_TIMESTAMP.
+            compare_server_default=False,
         )
 
         with context.begin_transaction():

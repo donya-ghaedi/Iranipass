@@ -103,3 +103,4 @@ class UserRepository:
         self.db.delete(user)
 
         self.db.commit()
+
