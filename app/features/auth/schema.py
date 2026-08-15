@@ -87,53 +87,10 @@ class LoginWithOtpRequest(BaseModel):
     )
 
 
-# Forgot Password
-# ==============================================
-
-class ForgotPasswordRequest(BaseModel):
-    phone_number: str = Field(
-        min_length=11,
-        max_length=11,
-    )
-
-    model_config = ConfigDict(
-        extra="forbid"
-    )
-
-
-# Reset Password
-# ==============================================
-
-class ResetPasswordRequest(BaseModel):
-    phone_number: str = Field(
-        min_length=11,
-        max_length=11,
-    )
-
-    otp_code: str = Field(
-        min_length=6,
-        max_length=6,
-    )
-
-    new_password: str = Field(
-        min_length=8,
-        max_length=72,
-    )
-
-    model_config = ConfigDict(
-        extra="forbid"
-    )
-
-
 # Change Password
 # ==============================================
 
 class ChangePasswordRequest(BaseModel):
-    current_password: str = Field(
-        min_length=8,
-        max_length=72,
-    )
-
     new_password: str = Field(
         min_length=8,
         max_length=72,

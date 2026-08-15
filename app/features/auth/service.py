@@ -12,8 +12,16 @@ from app.core.security import (
     verify_password,
 )
 from app.features.auth.models.refresh_token import RefreshToken
-from app.features.auth.schema import (LoginWithPasswordRequest, RegisterRequest,)
+from app.features.auth.schema import (
+    ChangePasswordRequest,
+    LoginWithOtpRequest,
+    LoginWithPasswordRequest,
+    RegisterRequest,
+    SendOtpRequest,
+)
 from app.features.roles.models.role import Role
+from app.features.sms.repository import SmsRepository
+from app.features.sms.service import SmsService
 from app.features.users.models import User
 from app.features.users.repository import UserRepository
 from app.features.users.service import UserService
@@ -31,6 +39,7 @@ class AuthService:
         self.user_service = UserService(
             user_repository,
         )
+        self.sms_service = SmsService(SmsRepository(db))
 
     @staticmethod
     def _utcnow() -> datetime:
@@ -165,6 +174,13 @@ class AuthService:
                 detail="Invalid phone number or password.",
             )
 
+        self._issue_auth_tokens(user, response)
+
+        return {
+            "message": "Login successful.",
+        }
+
+    def _issue_auth_tokens(self, user: User, response: Response) -> None:
         access_token = create_access_token(
             {
                 "sub": str(user.id),
@@ -196,24 +212,53 @@ class AuthService:
             refresh_token=refresh_token,
         )
 
-        return {
-            "message": "Login successful.",
-        }
-
     # ==========================================================
     # Login By OTP
     # ==========================================================
 
-    def request_otp(
-        self,
-        phone_number: str,
-    ):
-        raise NotImplementedError
+    def request_login_otp(self, data: SendOtpRequest) -> dict:
+        user = self.user_service.get_by_phone(data.phone_number)
+        if user is None or not user.is_active:
+            # Keep the response indistinguishable to prevent account enumeration.
+            return {"message": "OTP sent."}
 
-    def verify_otp(
+        self.sms_service.request_login_otp(user.phone_number, user.id)
+        return {"message": "OTP sent."}
+
+    def verify_login_otp(
         self,
-    ):
-        raise NotImplementedError
+        data: LoginWithOtpRequest,
+        response: Response,
+    ) -> dict:
+        user = self.user_service.get_by_phone(data.phone_number)
+        if user is None or not user.is_active:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired OTP.",
+            )
+
+        if not self.sms_service.verify_login_otp(data.phone_number, data.otp_code):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired OTP.",
+            )
+
+        self._issue_auth_tokens(user, response)
+        return {"message": "Login successful."}
+
+    # ==========================================================
+    # Change Password
+    # ==========================================================
+
+    def change_password(
+        self,
+        user: User,
+        data: ChangePasswordRequest,
+        request: Request,
+    ) -> dict:
+        self._validate_csrf(request)
+        self.user_service.update_password(user, data.new_password)
+        return {"message": "Password changed successfully."}
 
     # ==========================================================
     # Refresh Token
@@ -330,17 +375,3 @@ class AuthService:
 
         self._clear_auth_cookies(response)
         return {"message": "Logout successful."}
-
-    # ==========================================================
-    # Forgot Password
-    # ==========================================================
-
-    def forgot_password(
-        self,
-    ):
-        raise NotImplementedError
-
-    def reset_password(
-        self,
-    ):
-        raise NotImplementedError

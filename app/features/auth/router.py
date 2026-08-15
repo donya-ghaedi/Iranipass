@@ -1,14 +1,14 @@
 from fastapi import (APIRouter, Depends, Request, Response, status,)
-from app.features.auth.dependencies import get_auth_service
+from app.features.auth.dependencies import get_auth_service, get_current_user
 from app.features.auth.schema import (
-    ForgotPasswordRequest,
+    ChangePasswordRequest,
     LoginWithOtpRequest,
     LoginWithPasswordRequest,
     RegisterRequest,
-    ResetPasswordRequest,
     SendOtpRequest,
 )
 from app.features.auth.service import AuthService
+from app.features.users.models import User
 from app.features.users.schema import UserResponse
 
 
@@ -78,28 +78,17 @@ def verify_otp(
     )
 
 
-# Forgot Password
+# Change Password
 # ==========================================================
 
-@router.post("/forgot-password")
-def forgot_password(
-    data: ForgotPasswordRequest,
+@router.post("/change-password")
+def change_password(
+    data: ChangePasswordRequest,
+    request: Request,
+    current_user: User = Depends(get_current_user),
     auth_service: AuthService = Depends(get_auth_service),
 ):
-
-    return auth_service.forgot_password(data)
-
-
-# Reset Password
-# ==========================================================
-
-@router.post("/reset-password")
-def reset_password(
-    data: ResetPasswordRequest,
-    auth_service: AuthService = Depends(get_auth_service),
-):
-
-    return auth_service.reset_password(data)
+    return auth_service.change_password(current_user, data, request)
 
 
 # Refresh Token
