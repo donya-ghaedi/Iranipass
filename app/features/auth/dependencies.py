@@ -1,3 +1,5 @@
+import secrets
+
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 from app.database.session import get_db
@@ -42,3 +44,20 @@ def get_current_user(
             detail="User is unavailable.",
         )
     return user
+
+
+def require_csrf(
+    request: Request,
+    _current_user: User = Depends(get_current_user),
+) -> None:
+    cookie_token = request.cookies.get("csrf_token")
+    header_token = request.headers.get("X-CSRF-Token")
+    if (
+        not cookie_token
+        or not header_token
+        or not secrets.compare_digest(cookie_token, header_token)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="CSRF validation failed.",
+        )

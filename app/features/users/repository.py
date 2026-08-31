@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from app.features.users.models import User
 
@@ -48,6 +48,44 @@ class UserRepository:
 
         return self.get_by_phone(phone_number) is not None
 
+    def get_all(
+        self,
+        *,
+        page: int,
+        limit: int,
+        phone: str | None = None,
+        is_active: bool | None = True,
+    ) -> tuple[list[User], int]:
+        filters = []
+        if phone:
+            filters.append(User.phone_number.contains(phone))
+        if is_active is not None:
+            filters.append(User.is_active == is_active)
+
+        total = self.db.scalar(
+            select(func.count(User.id)).where(*filters)
+        ) or 0
+        stmt = (
+            select(User)
+            .where(*filters)
+            .order_by(User.id)
+            .offset((page - 1) * limit)
+            .limit(limit)
+        )
+        return list(self.db.scalars(stmt).all()), total
+
+    def count_active_by_role(self, role_id: int) -> int:
+        # Lock the active members until the following role/status update commits,
+        # preventing concurrent requests from removing every active Admin.
+        return len(
+            self.db.scalars(
+                select(User.id).where(
+                User.role_id == role_id,
+                User.is_active.is_(True),
+                ).with_for_update()
+            ).all()
+        )
+
     # Create
     # ==========================================
 
@@ -92,15 +130,17 @@ class UserRepository:
 
         return user
 
-    # Delete
+    # Status (soft delete)
     # ==========================================
 
-    def delete(
+    def deactivate(
         self,
         user: User,
-    ) -> None:
+    ) -> User:
+        user.is_active = False
+        return self.update(user)
 
-        self.db.delete(user)
-
-        self.db.commit()
+    def activate(self, user: User) -> User:
+        user.is_active = True
+        return self.update(user)
 
