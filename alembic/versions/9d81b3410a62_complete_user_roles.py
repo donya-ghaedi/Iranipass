@@ -22,16 +22,6 @@ def upgrade() -> None:
         existing_type=sa.String(length=255),
         nullable=True,
     )
-    # These are the only roles accepted by the application. The conditional
-    # inserts make the migration safe for databases that were seeded manually.
-    op.execute(
-        "IF NOT EXISTS (SELECT 1 FROM roles WHERE role_name = N'User') "
-        "INSERT INTO roles (role_name, is_active) VALUES (N'User', 1)"
-    )
-    op.execute(
-        "IF NOT EXISTS (SELECT 1 FROM roles WHERE role_name = N'Admin') "
-        "INSERT INTO roles (role_name, is_active) VALUES (N'Admin', 1)"
-    )
 
 
 def downgrade() -> None:

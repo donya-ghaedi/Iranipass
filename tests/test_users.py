@@ -1,4 +1,8 @@
 from tests.conftest import authenticate
+from app.features.roles.models.permision import Permission
+from app.features.roles.models.permision_role import PermissionRole
+from app.features.roles.permission_repository import PermissionRepository
+from app.features.roles.permissions import Permissions
 
 
 def test_profile_only_updates_public_fields(client, seeded):
@@ -17,6 +21,42 @@ def test_profile_only_updates_public_fields(client, seeded):
 def test_regular_user_cannot_use_admin_list(client, seeded):
     authenticate(client, seeded["user"])
     assert client.get("/users").status_code == 403
+
+
+def test_missing_or_inactive_identity_returns_401(client, seeded, db):
+    assert client.get("/users/profile").status_code == 401
+
+    authenticate(client, seeded["inactive"])
+    assert client.get("/users/profile").status_code == 401
+
+    client.cookies.clear()
+    seeded["user_role"].is_active = False
+    db.commit()
+    authenticate(client, seeded["user"])
+    assert client.get("/users/profile").status_code == 401
+
+
+def test_permission_repository_uses_active_permission_role_links(db, seeded):
+    permission = Permission(permission_name=Permissions.USERS_VIEW)
+    db.add(permission)
+    db.flush()
+    link = PermissionRole(
+        role_id=seeded["user_role"].id,
+        permission_id=permission.id,
+    )
+    db.add(link)
+    db.commit()
+
+    repository = PermissionRepository(db)
+    assert repository.role_has_permission(
+        seeded["user_role"].id, Permissions.USERS_VIEW
+    )
+
+    link.is_active = False
+    db.commit()
+    assert not repository.role_has_permission(
+        seeded["user_role"].id, Permissions.USERS_VIEW
+    )
 
 
 def test_admin_list_paginates_searches_and_filters(client, seeded):

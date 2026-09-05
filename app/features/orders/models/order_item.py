@@ -1,4 +1,4 @@
-from sqlalchemy import ForeignKey, Integer, Unicode
+from sqlalchemy import JSON, ForeignKey, Integer, Unicode
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database.base_model import BaseModel
 from app.core.enums import OrderItemStatus
@@ -55,6 +55,9 @@ class OrderItem(BaseModel):
         Unicode(100),
         nullable=True,
     )
+
+    # Values submitted for this service's field definitions at purchase time.
+    service_field_values: Mapped[dict[str, str] | None] = mapped_column(JSON, nullable=True)
 
 # ---------------- Relationships ----------------
 
