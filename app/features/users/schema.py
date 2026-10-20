@@ -5,7 +5,6 @@ from pydantic import (
     ConfigDict,
     EmailStr,
     Field,
-    field_validator,
 )
 
 
@@ -42,6 +41,7 @@ class UserCreate(UserBase):
         max_length=11,
         description="شماره موبایل",
         examples=["09123456789"],
+        pattern=r"^09\d{9}$",
     )
 
     password: str | None = Field(
@@ -114,3 +114,19 @@ class UserListResponse(BaseModel):
     items: list[UserResponse]
 
     total: int
+
+    page: int
+
+    limit: int
+
+
+class UserRoleUpdate(BaseModel):
+    role_id: int = Field(gt=0)
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class UserStatusUpdate(BaseModel):
+    is_active: bool
+
+    model_config = ConfigDict(extra="forbid")

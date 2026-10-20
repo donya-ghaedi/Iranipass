@@ -10,6 +10,7 @@ class RegisterRequest(BaseModel):
     phone_number: str = Field(
         min_length=11,
         max_length=11,
+        pattern=r"^09\d{9}$",
         description="شماره موبایل"
     )
 
@@ -44,6 +45,7 @@ class LoginWithPasswordRequest(BaseModel):
     phone_number: str = Field(
         min_length=11,
         max_length=11,
+        pattern=r"^09\d{9}$",
     )
 
     password: str = Field(
@@ -63,6 +65,7 @@ class SendOtpRequest(BaseModel):
     phone_number: str = Field(
         min_length=11,
         max_length=11,
+        pattern=r"^09\d{9}$",
     )
 
     model_config = ConfigDict(
@@ -77,6 +80,7 @@ class LoginWithOtpRequest(BaseModel):
     phone_number: str = Field(
         min_length=11,
         max_length=11,
+        pattern=r"^09\d{9}$",
     )
 
     otp_code: str = Field(

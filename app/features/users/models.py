@@ -32,9 +32,9 @@ class User(BaseModel):
         nullable=True,
     )
 
-    password_hash: Mapped[str] = mapped_column(
+    password_hash: Mapped[str | None] = mapped_column(
         String(255),
-        nullable=False,
+        nullable=True,
     )
 
     role_id: Mapped[int] = mapped_column(

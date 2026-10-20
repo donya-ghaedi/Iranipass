@@ -51,11 +51,8 @@ class ServiceField(BaseModel):
     )
 
 
-#  parent = relationship(
-#      "ServiceField",
-#      remote_side="ServiceField.id",
-#      back_populates="children",)
+    parent = relationship(
+        "ServiceField", remote_side="ServiceField.id", back_populates="children"
+    )
 
-#children = relationship(
-#   "ServiceField",
-#   back_populates="parent",)
+    children = relationship("ServiceField", back_populates="parent")
