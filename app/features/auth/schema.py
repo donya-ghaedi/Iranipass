@@ -1,5 +1,7 @@
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
+from app.features.users.schema import UserResponse
+
 
 # Register
 # =========================================
@@ -131,5 +133,6 @@ class MessageResponse(BaseModel):
 # Auth Response
 # ==========================================================
 
-class AuthResponse(BaseModel):
+class LoginResponse(BaseModel):
     message: str
+    user: UserResponse

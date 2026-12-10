@@ -1,7 +1,10 @@
-from fastapi import (APIRouter, Depends, Request, Response, status,)
+from typing import Annotated
+
+from fastapi import (APIRouter, Depends, Header, Request, Response, status,)
 from app.features.auth.dependencies import get_auth_service, get_current_user
 from app.features.auth.schema import (
     ChangePasswordRequest,
+    LoginResponse,
     LoginWithOtpRequest,
     LoginWithPasswordRequest,
     RegisterRequest,
@@ -16,6 +19,17 @@ router = APIRouter(
     prefix="/auth",
     tags=["Authentication"],
 )
+
+CsrfTokenHeader = Annotated[
+    str | None,
+    Header(
+        alias="X-CSRF-Token",
+        description=(
+            "Value returned in the X-CSRF-Token response header after login. "
+            "It must match the csrf_token cookie."
+        ),
+    ),
+]
 
 
 # Register
@@ -37,7 +51,10 @@ def register(
 # Login Password
 # ==========================================================
 
-@router.post("/login/password")
+@router.post(
+    "/login/password",
+    response_model=LoginResponse,
+)
 def login_with_password(
     data: LoginWithPasswordRequest,
     response: Response,
@@ -65,7 +82,10 @@ def request_otp(
 # Verify OTP
 # ==========================================================
 
-@router.post("/login/otp/verify")
+@router.post(
+    "/login/otp/verify",
+    response_model=LoginResponse,
+)
 def verify_otp(
     data: LoginWithOtpRequest,
     response: Response,
@@ -85,25 +105,15 @@ def verify_otp(
 def change_password(
     data: ChangePasswordRequest,
     request: Request,
+    csrf_token: CsrfTokenHeader = None,
     current_user: User = Depends(get_current_user),
     auth_service: AuthService = Depends(get_auth_service),
 ):
-    return auth_service.change_password(current_user, data, request)
-
-
-# Refresh Token
-# ==========================================================
-
-@router.post("/refresh")
-def refresh(
-    request: Request,
-    response: Response,
-    auth_service: AuthService = Depends(get_auth_service),
-):
-
-    return auth_service.refresh_access_token(
+    return auth_service.change_password(
+        user=current_user,
+        data=data,
         request=request,
-        response=response,
+        csrf_token=csrf_token,
     )
 
 
@@ -114,10 +124,12 @@ def refresh(
 def logout(
     request: Request,
     response: Response,
+    csrf_token: CsrfTokenHeader = None,
     auth_service: AuthService = Depends(get_auth_service),
 ):
 
     return auth_service.logout(
         request=request,
         response=response,
+        csrf_token=csrf_token,
     )

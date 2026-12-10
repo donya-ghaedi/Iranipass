@@ -1,4 +1,3 @@
-from datetime import datetime, timedelta, timezone
 import secrets
 
 from fastapi import HTTPException, Request, Response, status
@@ -6,12 +5,8 @@ from sqlalchemy import select
 from app.core.config import settings
 from app.core.security import (
     create_access_token,
-    create_refresh_token,
-    hash_refresh_token,
-    verify_token,
     verify_password,
 )
-from app.features.auth.models.refresh_token import RefreshToken
 from app.features.auth.schema import (
     ChangePasswordRequest,
     LoginWithOtpRequest,
@@ -42,18 +37,15 @@ class AuthService:
         self.sms_service = SmsService(SmsRepository(db))
 
     @staticmethod
-    def _utcnow() -> datetime:
-        # SQL Server DATETIME values are stored without timezone information.
-        return datetime.now(timezone.utc).replace(tzinfo=None)
-
-    @staticmethod
-    def _validate_csrf(request: Request) -> None:
+    def _validate_csrf(
+        request: Request,
+        csrf_token: str | None,
+    ) -> None:
         cookie_token = request.cookies.get("csrf_token")
-        header_token = request.headers.get("X-CSRF-Token")
         if (
             not cookie_token
-            or not header_token
-            or not secrets.compare_digest(cookie_token, header_token)
+            or not csrf_token
+            or not secrets.compare_digest(cookie_token, csrf_token)
         ):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -64,8 +56,8 @@ class AuthService:
     def _set_auth_cookies(
         response: Response,
         access_token: str,
-        refresh_token: str,
     ) -> None:
+        csrf_token = secrets.token_urlsafe(32)
         common = {
             "secure": settings.COOKIE_SECURE,
             "samesite": settings.COOKIE_SAMESITE,
@@ -80,21 +72,16 @@ class AuthService:
             **common,
         )
         response.set_cookie(
-            key="refresh_token",
-            value=refresh_token,
-            httponly=True,
-            path="/auth",
-            max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60,
-            **common,
-        )
-        response.set_cookie(
             key="csrf_token",
-            value=secrets.token_urlsafe(32),
+            value=csrf_token,
             httponly=False,
             path="/",
-            max_age=settings.REFRESH_TOKEN_EXPIRE_DAYS * 24 * 60 * 60,
+            max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
             **common,
         )
+        # Expose the double-submit token to API clients. The matching cookie is
+        # still required, so knowing this value alone cannot authenticate a user.
+        response.headers["X-CSRF-Token"] = csrf_token
 
     @staticmethod
     def _clear_auth_cookies(response: Response) -> None:
@@ -174,13 +161,14 @@ class AuthService:
                 detail="Invalid phone number or password.",
             )
 
-        self._issue_auth_tokens(user, response)
+        self._issue_auth_token(user, response)
 
         return {
             "message": "Login successful.",
+            "user": user,
         }
 
-    def _issue_auth_tokens(self, user: User, response: Response) -> None:
+    def _issue_auth_token(self, user: User, response: Response) -> None:
         access_token = create_access_token(
             {
                 "sub": str(user.id),
@@ -188,28 +176,9 @@ class AuthService:
             }
         )
 
-        refresh_token = create_refresh_token(
-            {
-                "sub": str(user.id),
-            }
-        )
-
-        refresh = RefreshToken(
-            user_id=user.id,
-            token_hash=hash_refresh_token(refresh_token),
-            expire_date=self._utcnow()
-            + timedelta(
-                days=settings.REFRESH_TOKEN_EXPIRE_DAYS,
-            ),
-        )
-
-        self.db.add(refresh)
-        self.db.commit()
-
         self._set_auth_cookies(
             response=response,
             access_token=access_token,
-            refresh_token=refresh_token,
         )
 
     # ==========================================================
@@ -243,8 +212,11 @@ class AuthService:
                 detail="Invalid or expired OTP.",
             )
 
-        self._issue_auth_tokens(user, response)
-        return {"message": "Login successful."}
+        self._issue_auth_token(user, response)
+        return {
+            "message": "Login successful.",
+            "user": user,
+        }
 
     # ==========================================================
     # Change Password
@@ -255,101 +227,12 @@ class AuthService:
         user: User,
         data: ChangePasswordRequest,
         request: Request,
+        csrf_token: str | None,
     ) -> dict:
-        self._validate_csrf(request)
+        self._validate_csrf(request, csrf_token)
         self.user_service.update_password(user, data.new_password)
         return {"message": "Password changed successfully."}
 
-    # ==========================================================
-    # Refresh Token
-    # ==========================================================
-
-    def refresh_access_token(
-        self,
-        request: Request,
-        response: Response,
-    ) -> dict:
-        refresh_token = request.cookies.get("refresh_token")
-
-        if not refresh_token:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Refresh token is missing.",
-            )
-
-        self._validate_csrf(request)
-
-        payload = verify_token(refresh_token)
-        if payload is None:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid or expired refresh token.",
-            )
-
-        if payload.get("type") != "refresh" or not payload.get("sub"):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid refresh token.",
-            )
-
-        try:
-            user_id = int(payload["sub"])
-        except (TypeError, ValueError):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid refresh token subject.",
-            )
-
-        stored_token = self.db.scalar(
-            select(RefreshToken).where(
-                RefreshToken.token_hash == hash_refresh_token(refresh_token),
-                RefreshToken.is_revoked == False,  # noqa: E712 - SQL expression
-            ).with_for_update()
-        )
-
-        if (
-            stored_token is None
-            or stored_token.user_id != user_id
-            or stored_token.expire_date <= self._utcnow()
-        ):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Refresh token is revoked or expired.",
-            )
-
-        user = self.user_service.get_user(user_id)
-        if user is None or not user.is_active:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="User is unavailable.",
-            )
-
-        access_token = create_access_token(
-            {"sub": str(user.id), "role": user.role_id}
-        )
-
-        new_refresh_token = create_refresh_token({"sub": str(user.id)})
-        stored_token.is_revoked = True
-        stored_token.revoked_at = self._utcnow()
-        self.db.add(
-            RefreshToken(
-                user_id=user.id,
-                token_hash=hash_refresh_token(new_refresh_token),
-                expire_date=self._utcnow()
-                + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
-            )
-        )
-        self.db.commit()
-
-        self._set_auth_cookies(
-            response=response,
-            access_token=access_token,
-            refresh_token=new_refresh_token,
-        )
-
-        return {"message": "Access token refreshed."}
-
-    # ==========================================================
     # Logout
     # ==========================================================
 
@@ -357,21 +240,8 @@ class AuthService:
         self,
         request: Request,
         response: Response,
+        csrf_token: str | None,
     ) -> dict:
-        refresh_token = request.cookies.get("refresh_token")
-
-        if refresh_token:
-            self._validate_csrf(request)
-            stored_token = self.db.scalar(
-                select(RefreshToken).where(
-                    RefreshToken.token_hash == hash_refresh_token(refresh_token),
-                    RefreshToken.is_revoked == False,  # noqa: E712 - SQL expression
-                )
-            )
-            if stored_token is not None:
-                stored_token.is_revoked = True
-                stored_token.revoked_at = self._utcnow()
-                self.db.commit()
-
+        self._validate_csrf(request, csrf_token)
         self._clear_auth_cookies(response)
         return {"message": "Logout successful."}
